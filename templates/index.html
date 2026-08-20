@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vizora — See the Story Within</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #08091a;
+      --deep: #0d0f26;
+      --purple-deep: #0f1035;
+      --purple: #6366f1;
+      --purple-light: #818cf8;
+      --gold: #818cf8;
+      --gold-light: #a5b4fc;
+      --gold-pale: #e0e7ff;
+      --white: #e8eeff;
+      --muted: #4a5080;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(129,140,248,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #0a0b20 0%, #0d0f2e 50%, #080918 100%);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS BACKGROUND ── */
+    #cosmos {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(8,9,26,0.8), transparent);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--gold-light); }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.3s both;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(72px, 12vw, 140px);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.5s both;
+    }
+
+    .hero-title .gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+      display: block;
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(240,238,255,0.5);
+      margin: 24px 0 48px;
+      max-width: 480px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.7s both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 40px;
+      background: transparent;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      color: var(--gold-light);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.4s;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.9s both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: translateX(-101%);
+      transition: transform 0.4s ease;
+      z-index: -1;
+    }
+
+    .hero-cta:hover { color: var(--black); }
+    .hero-cta:hover::before { transform: translateX(0); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.2s both;
+    }
+
+    .scroll-hint span {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ── PIPELINE SECTION ── */
+    #pipeline {
+      padding: 80px 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--glass-border), transparent);
+    }
+
+    /* ── UPLOAD SECTION ── */
+    #upload-section {
+      padding: 40px 24px 80px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 40px;
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .glass-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+
+    .card-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px;
+      font-weight: 700;
+      color: rgba(129,140,248,0.06);
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+    }
+
+    /* Upload zone */
+    .upload-zone { border-radius: 12px;
+      border: 1px dashed rgba(129,140,248,0.3);
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--gold);
+      background: rgba(129,140,248,0.03);
+    }
+
+    .upload-zone input { display: none; }
+
+    .upload-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: block;
+      filter: grayscale(0.3);
+    }
+
+    .upload-primary {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .upload-primary span {
+      color: var(--gold-light);
+      font-style: italic;
+      border-bottom: 1px solid rgba(129,140,248,0.4);
+    }
+
+    .upload-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    #preview-wrap {
+      display: none;
+      margin-top: 24px;
+      position: relative;
+    }
+
+    #preview-wrap img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      filter: brightness(0.85);
+    }
+
+    .preview-remove {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(8,9,26,0.8);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      width: 32px; height: 32px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .preview-remove:hover { color: var(--white); border-color: var(--gold); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 18px 24px;
+      border: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-gold {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-gold::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      transform: translateY(101%);
+      transition: transform 0.4s ease;
+      z-index: 0;
+    }
+
+    .btn-gold span { position: relative; z-index: 1; }
+    .btn-gold:hover { color: var(--black); }
+    .btn-gold:hover::before { transform: translateY(0); }
+    .btn-gold:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-gold:disabled::before { display: none; }
+
+    .btn-purple {
+      background: transparent;
+      border: 1px solid var(--purple-light);
+      color: var(--purple-light);
+      margin-top: 12px;
+    }
+
+    .btn-purple::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      transform: translateY(101%);
+      transition: transform 0.4s ease;
+      z-index: 0;
+    }
+
+    .btn-purple span { position: relative; z-index: 1; }
+    .btn-purple:hover { color: var(--white); }
+    .btn-purple:hover::before { transform: translateY(0); }
+    .btn-purple:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-purple:disabled::before { display: none; }
+
+    /* Loader */
+    .loader {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+
+    .loader.active { display: flex; }
+
+    .loader-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .loader-dots span {
+      width: 4px; height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+
+    .loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Emotion + badges */
+    .insight-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .insight-block {
+      flex: 1;
+      min-width: 140px;
+      padding: 16px 20px;
+      border: 1px solid var(--glass-border);
+      background: rgba(129,140,248,0.03);
+    }
+
+    .insight-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .insight-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold-light);
+      text-transform: capitalize;
+    }
+
+    .rl-block {
+      background: rgba(99,102,241,0.08);
+      border-color: rgba(168,85,247,0.2);
+    }
+
+    .rl-block .insight-value {
+      font-size: 16px;
+      color: var(--purple-light);
+    }
+
+    .desc-box {
+      padding: 20px 24px;
+      border-left: 2px solid var(--gold);
+      background: rgba(129,140,248,0.03);
+      margin-bottom: 28px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-style: italic;
+      color: rgba(240,238,255,0.6);
+      line-height: 1.7;
+      display: none;
+    }
+
+    /* Selectors */
+    .selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .select-group label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.3s;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23d4a843' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      border-radius: 12px;
+    }
+
+    select:focus { border-color: var(--gold); }
+    select option { background: #0a0812; }
+
+    /* Story output */
+    .story-text { border-radius: 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(18px, 2.5vw, 22px);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(240,238,255,0.85);
+      margin-bottom: 32px;
+      padding: 32px;
+      border: 1px solid var(--glass-border);
+      background: rgba(129,140,248,0.02);
+      position: relative;
+    }
+
+    .story-text::before {
+      content: '\201C';
+      font-size: 120px;
+      color: rgba(129,140,248,0.08);
+      position: absolute;
+      top: -20px; left: 16px;
+      font-family: 'Cormorant Garamond', serif;
+      line-height: 1;
+    }
+
+    /* Audio player */
+    .audio-wrap {
+      margin-bottom: 32px;
+      padding: 20px 24px;
+      border: 1px solid var(--glass-border);
+      background: rgba(99,102,241,0.05);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .audio-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    audio {
+      flex: 1;
+      height: 32px;
+      outline: none;
+      filter: invert(1) hue-rotate(200deg) saturate(0.5);
+    }
+
+    /* Stars */
+    .rating-wrap {
+      text-align: center;
+      padding: 32px 0 8px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .rating-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-style: italic;
+      color: rgba(240,238,255,0.5);
+      margin-bottom: 20px;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .star {
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.25;
+      filter: grayscale(1);
+      user-select: none;
+    }
+
+    .star:hover, .star.active {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.15);
+    }
+
+    .btn-feedback {
+      background: transparent;
+      border: 1px solid rgba(129,140,248,0.4);
+      color: var(--gold);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 12px 32px;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: auto;
+    }
+
+    .btn-feedback:hover {
+      background: var(--gold);
+      color: var(--black);
+      border-color: var(--gold);
+    }
+
+    .feedback-msg {
+      display: none;
+      margin-top: 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--glass-border), transparent);
+      margin: 0;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50%       { opacity: 1;   transform: scaleY(1.1); }
+    }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+      40%            { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ── BEGIN CREATING BUTTON ── */
+    .begin-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.9s both;
+      outline: none;
+    }
+
+    .begin-btn-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 48px;
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+    }
+
+    .begin-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      transition: color 0.3s;
+    }
+
+    .begin-arrow-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      animation: arrowBounce 2s ease-in-out infinite;
+    }
+
+    .begin-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(129,140,248,0.45);
+      border-radius: 50%;
+      color: var(--gold);
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+      position: relative;
+      z-index: 1;
+      background: rgba(99,102,241,0.08);
+    }
+
+    .begin-btn:hover .begin-arrow {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--black);
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0);   opacity: 0.85; }
+      50%       { transform: translateY(7px); opacity: 1;   }
+    }
+
+    /* Ripple perfectly centered on arrow */
+    .begin-ripple {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(129,140,248,0.3);
+      border-radius: 50%;
+      animation: rippleOut 2.2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .begin-ripple2 {
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba(129,140,248,0.15);
+      border-radius: 50%;
+      animation: rippleOut 2.2s ease-out 0.7s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rippleOut {
+      0%   { transform: scale(1);    opacity: 0.5; }
+      100% { transform: scale(1.15); opacity: 0;   }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .glass-card { padding: 24px 20px; }
+      .selectors { grid-template-columns: 1fr; }
+      .story-text { border-radius: 12px; padding: 24px 20px; font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CANVAS -->
+<canvas id="cosmos"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Vizora</div>
+  <ul class="nav-links">
+    <li><a href="#upload-section">Create</a></li>
+    <li><a href="#hero">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">Multimodal AI · Generative Storytelling</p>
+  <h1 class="hero-title">
+    See the story<br>
+    <span class="gold">within.</span>
+  </h1>
+  <p class="hero-subtitle">Upload any image. Vizora feels its emotion, chooses its genre, and speaks its story aloud.</p>
+  <button class="begin-btn" onclick="document.getElementById('upload-section').scrollIntoView({behavior:'smooth'})">
+    <span class="begin-btn-inner">
+      <span class="begin-text">Begin Creating</span>
+      <span class="begin-arrow-wrap">
+        <span class="begin-ripple"></span>
+        <span class="begin-ripple2"></span>
+        <span class="begin-arrow">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3v10M3 9l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </span>
+    </span>
+  </button>
+</section>
+
+<!-- UPLOAD -->
+<section id="upload-section" style="padding: 0 24px 40px; max-width: 780px; margin: 0 auto;">
+
+  <!-- Card 1: Upload -->
+  <div class="glass-card" id="card-upload">
+    <div class="card-num">01</div>
+    <div class="card-title">Upload your image</div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="image-input" accept="image/*"/>
+      <span class="upload-icon">✦</span>
+      <p class="upload-primary">Drop an image or <span onclick="document.getElementById('image-input').click()">browse</span></p>
+      <p class="upload-sub">PNG · JPG · WEBP</p>
+    </div>
+    <div id="preview-wrap">
+      <img id="preview-img" src="" alt="preview"/>
+      <button class="preview-remove" onclick="removeImage()">✕</button>
+    </div>
+    <div style="margin-top: 20px;">
+      <button class="btn btn-gold" id="analyze-btn" disabled onclick="analyzeImage()">
+        <span>✦ Analyze with Gemini Vision</span>
+      </button>
+    </div>
+    <div class="loader" id="analyze-loader">
+      <div class="loader-dots"><span></span><span></span><span></span></div>
+      Analyzing image...
+    </div>
+  </div>
+
+  <!-- Card 2: Customize -->
+  <div class="glass-card" id="card-customize" style="display:none;">
+    <div class="card-num">02</div>
+    <div class="card-title">Vizora's reading</div>
+
+    <div class="insight-row" id="insight-row"></div>
+    <div class="desc-box" id="desc-box"></div>
+
+    <div class="selectors">
+      <div class="select-group">
+        <label>Genre</label>
+        <select id="genre-select">
+          <option value="Horror">Horror</option>
+          <option value="Romance">Romance</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Mystery">Mystery</option>
+        </select>
+      </div>
+      <div class="select-group">
+        <label>Story length</label>
+        <select id="length-select">
+          <option value="Tweet">Tweet — 1 to 2 lines</option>
+          <option value="Short">Short — 3 to 4 sentences</option>
+          <option value="Full">Full — 2 to 3 paragraphs</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-purple" id="generate-btn" onclick="generateStory()">
+      <span>✦ Generate Story</span>
+    </button>
+    <div class="loader" id="generate-loader">
+      <div class="loader-dots"><span></span><span></span><span></span></div>
+      Crafting your story...
+    </div>
+  </div>
+
+  <!-- Card 3: Output -->
+  <div class="glass-card" id="card-output" style="display:none;">
+    <div class="card-num">03</div>
+    <div class="card-title">Your story</div>
+
+    <div class="story-text" id="story-output"></div>
+
+    <div class="audio-wrap">
+      <span class="audio-label">Listen</span>
+      <audio id="audio-player" controls></audio>
+    </div>
+
+    <div class="rating-wrap">
+      <p class="rating-title">Did this story move you?</p>
+      <div class="stars" id="stars">
+        <span class="star" data-val="1">★</span>
+        <span class="star" data-val="2">★</span>
+        <span class="star" data-val="3">★</span>
+        <span class="star" data-val="4">★</span>
+        <span class="star" data-val="5">★</span>
+      </div>
+      <button class="btn-feedback" onclick="submitFeedback()">Submit · Let Vizora learn</button>
+      <div class="feedback-msg" id="feedback-msg">✦ Vizora has learned from your rating</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer style="position:relative;z-index:1;text-align:center;padding:48px 24px;border-top:1px solid rgba(129,140,248,0.08);">
+  <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;">
+    Vizora · Multimodal AI Story Generator · Built with Gemini + Q-Learning
+  </p>
+</footer>
+
+<script>
+// ── PARTICLE SPHERE ──
+const canvas = document.getElementById('cosmos');
+const ctx = canvas.getContext('2d');
+
+let W, H, particles = [], mouse = { x: 0, y: 0 };
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+const COLORS = ['#818cf8','#a5b4fc','#818cf8','#6366f1','#ffffff','#f5e6c0'];
+
+class Particle {
+  constructor(i, total) {
+    this.total = total;
+    this.reset(i);
+  }
+
+  reset(i) {
+    // Distribute on sphere surface using fibonacci
+    const phi = Math.acos(1 - 2 * (i + 0.5) / this.total);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    this.ox = Math.sin(phi) * Math.cos(theta);
+    this.oy = Math.sin(phi) * Math.sin(theta);
+    this.oz = Math.cos(phi);
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.size = Math.random() * 2 + 0.5;
+    this.speed = (Math.random() * 0.3 + 0.1) * 0.001;
+    this.angle = Math.random() * Math.PI * 2;
+    this.floatR = Math.random() * 8;
+    this.floatSpeed = Math.random() * 0.02 + 0.005;
+    this.floatAngle = Math.random() * Math.PI * 2;
+  }
+
+  update(t, rotX, rotY) {
+    this.floatAngle += this.floatSpeed;
+    let x = this.ox, y = this.oy, z = this.oz;
+
+    // Rotate Y
+    let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    let nx = x * cosY + z * sinY;
+    let nz = -x * sinY + z * cosY;
+    x = nx; z = nz;
+
+    // Rotate X
+    let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    let ny = y * cosX - z * sinX;
+    nz = y * sinX + z * cosX;
+    y = ny; z = nz;
+
+    // Use dynamic radius and centerY from animate()
+    const radius = this.currentRadius || Math.min(W, H) * 0.28;
+    const centerY = this.centerY || H * 0.45;
+
+    // Float effect reduces as sphere fills screen (looks cleaner)
+    const floatScale = 1 - scrollProgress * 0.7;
+    this.x = W * 0.5 + x * radius + Math.cos(this.floatAngle) * this.floatR * floatScale;
+    this.y = centerY   + y * radius + Math.sin(this.floatAngle) * this.floatR * floatScale;
+    this.z = z;
+    // Particles fade to more uniform alpha as sphere expands (fills bg evenly)
+    const baseAlpha = (z + 1) / 2 * 0.9 + 0.1;
+    this.alpha = baseAlpha * (1 - scrollProgress * 0.3) + scrollProgress * 0.35;
+    this.scale = (z + 2) / 3;
+  }
+
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * this.scale, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = this.alpha * 0.85;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function initParticles() {
+  const count = Math.min(600, Math.floor(W * H / 3000));
+  particles = Array.from({ length: count }, (_, i) => new Particle(i, count));
+}
+
+initParticles();
+
+let rotX = 0, rotY = 0, t = 0;
+let scrollProgress = 0; // 0 = hero, 1 = fully expanded
+
+// Track scroll to compute expansion progress
+window.addEventListener('scroll', () => {
+  const heroH = window.innerHeight;
+  const scrollY = window.scrollY;
+  // Progress goes 0→1 over the first full viewport scroll
+  scrollProgress = Math.min(1, scrollY / heroH);
+});
+
+function drawConnections(connectionDist) {
+  const nearby = particles.filter(p => p.z > 0.2).slice(0, 80);
+  for (let i = 0; i < nearby.length; i++) {
+    for (let j = i + 1; j < nearby.length; j++) {
+      const dx = nearby[i].x - nearby[j].x;
+      const dy = nearby[i].y - nearby[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < connectionDist) {
+        ctx.beginPath();
+        ctx.moveTo(nearby[i].x, nearby[i].y);
+        ctx.lineTo(nearby[j].x, nearby[j].y);
+        // Lines get more gold and visible as sphere expands
+        const alpha = (1 - dist / connectionDist) * (0.15 + scrollProgress * 0.25);
+        ctx.strokeStyle = `rgba(129,140,248,${alpha})`;
+        ctx.lineWidth = 0.5 + scrollProgress * 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  ctx.clearRect(0, 0, W, H);
+
+  // Sphere radius: starts at 28% of screen, expands to 160% (fills screen) as you scroll
+  const baseRadius = Math.min(W, H) * 0.28;
+  const maxRadius  = Math.sqrt(W * W + H * H) * 0.82;
+  const currentRadius = baseRadius + (maxRadius - baseRadius) * easeInOut(scrollProgress);
+
+  // Center Y: starts at 45% (centered in hero), moves to 50% as it expands
+  const centerY = H * (0.45 + scrollProgress * 0.05);
+
+  // Connection distance grows with sphere
+  const connectionDist = 60 + scrollProgress * 120;
+
+  // Deep space bg glow — intensifies as it expands
+  const glowOpacity = 0.15 + scrollProgress * 0.35;
+  const grad = ctx.createRadialGradient(W * 0.5, centerY, 0, W * 0.5, centerY, currentRadius);
+  grad.addColorStop(0, `rgba(15,16,53,${glowOpacity})`);
+  grad.addColorStop(0.5, `rgba(13,15,38,${glowOpacity * 0.5})`);
+  grad.addColorStop(1, 'rgba(8,9,26,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  t += 0.005;
+
+  // Rotation: sphere slows down slightly as it expands (cinematic feel)
+  const rotSpeed = 1 - scrollProgress * 0.4;
+  const targetRotY = t * rotSpeed + (mouse.x - W * 0.5) / W * (0.5 - scrollProgress * 0.3);
+  const targetRotX = (mouse.y - centerY) / H * (0.3 - scrollProgress * 0.2);
+  rotY += (targetRotY - rotY) * 0.02;
+  rotX += (targetRotX - rotX) * 0.02;
+
+  // Update particles with dynamic radius
+  particles.forEach(p => {
+    p.currentRadius = currentRadius;
+    p.centerY = centerY;
+    p.update(t, rotX, rotY);
+  });
+  particles.sort((a, b) => a.z - b.z);
+
+  drawConnections(connectionDist);
+  particles.forEach(p => p.draw());
+
+  // Center glow — gold tint increases as sphere expands
+  const innerGlowR = currentRadius * 0.35;
+  const innerGlow = ctx.createRadialGradient(W * 0.5, centerY, 0, W * 0.5, centerY, innerGlowR);
+  innerGlow.addColorStop(0, `rgba(99,102,241,${0.06 + scrollProgress * 0.08})`);
+  innerGlow.addColorStop(0.5, `rgba(129,140,248,${scrollProgress * 0.04})`);
+  innerGlow.addColorStop(1, 'rgba(99,102,241,0)');
+  ctx.fillStyle = innerGlow;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function easeInOut(t) {
+  return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+}
+
+animate();
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.glass-card').forEach(c => observer.observe(c));
+
+// ── UPLOAD ──
+const zone = document.getElementById('upload-zone');
+const input = document.getElementById('image-input');
+
+zone.addEventListener('click', () => input.click());
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+input.addEventListener('change', () => { if (input.files[0]) handleFile(input.files[0]); });
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('analyze-btn').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  input.value = '';
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('analyze-btn').disabled = true;
+  document.getElementById('card-customize').style.display = 'none';
+  document.getElementById('card-output').style.display = 'none';
+}
+
+// ── STATE ──
+let currentEmotion = 'neutral', currentDescription = '';
+
+// ── ANALYZE ──
+async function analyzeImage() {
+  const file = input.files[0];
+  if (!file) return;
+
+  document.getElementById('analyze-btn').disabled = true;
+  document.getElementById('analyze-loader').classList.add('active');
+  document.getElementById('card-customize').style.display = 'none';
+
+  const formData = new FormData();
+  formData.append('image', file);
+
+  try {
+    const res = await fetch('/analyze', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    currentEmotion = data.emotion;
+    currentDescription = data.description;
+
+    document.getElementById('insight-row').innerHTML = `
+      <div class="insight-block">
+        <div class="insight-label">Emotion detected</div>
+        <div class="insight-value">${data.emotion}</div>
+      </div>
+      <div class="insight-block rl-block">
+        <div class="insight-label">RL Agent suggests</div>
+        <div class="insight-value">${data.suggested_genre} · ${data.suggested_length}</div>
+      </div>
+    `;
+
+    const descBox = document.getElementById('desc-box');
+    descBox.textContent = data.description;
+    descBox.style.display = 'block';
+
+    document.getElementById('genre-select').value = data.suggested_genre;
+    document.getElementById('length-select').value = data.suggested_length;
+
+    const card = document.getElementById('card-customize');
+    card.style.display = 'block';
+    setTimeout(() => card.classList.add('visible'), 50);
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+
+  document.getElementById('analyze-loader').classList.remove('active');
+  document.getElementById('analyze-btn').disabled = false;
+}
+
+// ── GENERATE ──
+async function generateStory() {
+  const genre = document.getElementById('genre-select').value;
+  const length = document.getElementById('length-select').value;
+
+  document.getElementById('generate-btn').disabled = true;
+  document.getElementById('generate-loader').classList.add('active');
+  document.getElementById('card-output').style.display = 'none';
+
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: currentDescription, emotion: currentEmotion, genre, length })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    document.getElementById('story-output').textContent = data.story;
+    document.getElementById('audio-player').src = data.audio_url + '?t=' + Date.now();
+
+    const card = document.getElementById('card-output');
+    card.style.display = 'block';
+    setTimeout(() => card.classList.add('visible'), 50);
+    document.getElementById('feedback-msg').style.display = 'none';
+    resetStars();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+
+  document.getElementById('generate-loader').classList.remove('active');
+  document.getElementById('generate-btn').disabled = false;
+}
+
+// ── STARS ──
+let selectedRating = 0;
+const stars = document.querySelectorAll('.star');
+
+stars.forEach(star => {
+  star.addEventListener('click', () => {
+    selectedRating = parseInt(star.dataset.val);
+    stars.forEach((s, i) => s.classList.toggle('active', i < selectedRating));
+  });
+  star.addEventListener('mouseenter', () => {
+    const val = parseInt(star.dataset.val);
+    stars.forEach((s, i) => { s.style.opacity = i < val ? '1' : '0.25'; s.style.filter = i < val ? 'none' : 'grayscale(1)'; });
+  });
+});
+
+document.getElementById('stars').addEventListener('mouseleave', () => {
+  stars.forEach((s, i) => {
+    s.style.opacity = i < selectedRating ? '1' : '0.25';
+    s.style.filter = i < selectedRating ? 'none' : 'grayscale(1)';
+  });
+});
+
+function resetStars() {
+  selectedRating = 0;
+  stars.forEach(s => { s.classList.remove('active'); s.style.opacity = '0.25'; s.style.filter = 'grayscale(1)'; });
+}
+
+// ── FEEDBACK ──
+async function submitFeedback() {
+  if (!selectedRating) { alert('Please select a rating first.'); return; }
+  try {
+    await fetch('/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: selectedRating })
+    });
+    document.getElementById('feedback-msg').style.display = 'block';
+  } catch (e) {
+    alert('Error submitting feedback.');
+  }
+}
+</script>
+</body>
+</html>
